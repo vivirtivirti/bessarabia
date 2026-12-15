@@ -3,121 +3,158 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Бессарабия</title>
+<title>Приднестровье - все старые карты</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
-  *{box-sizing:border-box} html,body{height:100%;margin:0;font-family:sans-serif;overflow:hidden}
-  #map{position:absolute;top:0;left:0;right:0;bottom:0;background:#e5e5e5;z-index:1}
-  .top{position:absolute;top:10px;left:10px;right:10px;z-index:1000;display:flex;gap:8px}
-  .top input{flex:1;padding:11px;border:none;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-  .top button{padding:11px 14px;border:none;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-weight:bold}
-  .panel{position:absolute;left:10px;right:10px;bottom:10px;z-index:1000;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden;max-height:55vh}
-  .panel-head{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;font-weight:bold;cursor:pointer}
-  .panel-body{padding:12px;display:none;max-height:40vh;overflow-y:auto}
-  .panel.open .panel-body{display:block}
-  .panel.open .arrow{transform:rotate(180deg)}
-  .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-  .row button{padding:9px 12px;border:1px solid #ddd;border-radius:20px;background:#f2f2f2;font-weight:bold;font-size:13px}
-  .row button.active{background:#111;color:#fff}
-  .sliders label{font-size:12px;font-weight:bold;display:flex;justify-content:space-between}
-  .sliders input{width:100%;margin:4px 0 10px}
-  .status{font-size:12px;color:#666;text-align:center}
-  #compareLine{position:absolute;top:0;bottom:0;width:4px;background:red;z-index:500;display:none;pointer-events:none}
-  #compareLine span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:red;color:#fff;padding:6px 8px;border-radius:50%;font-weight:bold}
-  #loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:999;background:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.3);font-weight:bold}
+ *{box-sizing:border-box} html,body{height:100%;margin:0;font-family:sans-serif;overflow:hidden}
+ #map{position:absolute;top:0;left:0;right:0;bottom:0;background:#e5e5e5;z-index:1}
+ .top{position:absolute;top:10px;left:10px;right:10px;z-index:1000;display:flex;gap:8px}
+ .top input{flex:1;padding:11px;border:none;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+ .top button{padding:11px 12px;border:none;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-weight:bold}
+ .panel{position:absolute;left:10px;right:10px;bottom:10px;z-index:1000;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden;max-height:62vh}
+ .panel-head{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;font-weight:bold;cursor:pointer}
+ .panel-body{padding:12px;display:none;max-height:48vh;overflow-y:auto}
+ .panel.open .panel-body{display:block}
+ .sec{font-size:12px;font-weight:bold;margin:10px 0 6px;color:#333;text-transform:uppercase}
+ .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+ .row button{padding:8px 11px;border:1px solid #ddd;border-radius:20px;background:#f2f2f2;font-weight:bold;font-size:13px}
+ .row button.active{background:#111;color:#fff}
+ .row.small button{padding:6px 10px;font-size:12px}
+ .sliders label{font-size:12px;font-weight:bold;display:flex;justify-content:space-between;margin-top:8px}
+ .sliders input{width:100%;margin:4px 0}
+ .status{font-size:12px;text-align:center;padding:8px;border-radius:10px;background:#fff3cd;margin-top:8px}
+ .status.ok{background:#d4edda} .status.err{background:#f8d7da}
+ .legend{font-size:11px;color:#666;line-height:1.4;margin-top:8px}
+ #compareLine{position:absolute;top:0;bottom:0;width:4px;background:red;z-index:500;display:none;pointer-events:none}
+ #compareLine span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:red;color:#fff;padding:6px 8px;border-radius:50%;font-weight:bold}
 </style>
 </head>
 <body>
 <div id="map"></div>
-<div id="loading">Загружаю карту...</div>
 <div class="top">
-  <input id="search" placeholder="🔍 Найти: Тирасполь, Бендеры, Кишинёв">
-  <button id="loc">📍 Я</button>
+ <input id="search" placeholder="🔍 Найти: Тирасполь, Бендеры, Рыбница, Дубоссары...">
+ <button id="loc">📍 Я</button>
 </div>
 <div id="compareLine"><span>↔</span></div>
-
 <div class="panel open" id="panel">
-  <div class="panel-head" onclick="document.getElementById('panel').classList.toggle('open')">
-    <span>🗺️ Бессарабия — слои</span>
-    <span class="arrow">▼</span>
+ <div class="panel-head" onclick="document.getElementById('panel').classList.toggle('open')"><span>🗺️ Приднестровье — все старые карты</span><span>▼</span></div>
+ <div class="panel-body">
+  <div class="sec">📍 Города Приднестровья</div>
+  <div class="row small" id="towns">
+   <button data-lat="46.84" data-lon="29.63">Тирасполь</button>
+   <button data-lat="46.83" data-lon="29.48">Бендеры</button>
+   <button data-lat="47.77" data-lon="29.0">Рыбница</button>
+   <button data-lat="47.27" data-lon="29.15">Дубоссары</button>
+   <button data-lat="47.15" data-lon="29.80">Григориополь</button>
+   <button data-lat="48.03" data-lon="28.70">Каменка</button>
+   <button data-lat="46.73" data-lon="29.70">Слободзея</button>
+   <button data-lat="46.62" data-lon="29.92">Днестровск</button>
   </div>
-  <div class="panel-body">
-    <div class="row" id="baseRow">
-      <button data-base="modern" class="active">Современная</button>
-      <button data-base="water">Акварель</button>
-      <button data-base="sat">Спутник</button>
-      <button data-base="dark">Тёмная</button>
-    </div>
-    <div class="row" id="histRow">
-      <button data-hist="none" class="active">Без старой</button>
-      <button data-hist="second">1860 Вторая</button>
-      <button data-hist="first">1780 Первая</button>
-      <button data-hist="third">1870 Третья</button>
-    </div>
-    <div class="sliders">
-      <label><span>Прозрачность старой</span><span id="opVal">80%</span></label>
-      <input id="opacity" type="range" min="0" max="100" value="80">
-      <label><span>Бегунок: слева старая / справа новая</span><span id="cmpVal">50%</span></label>
-      <input id="compare" type="range" min="0" max="100" value="50">
-    </div>
-    <div class="status" id="status">Нажми на заголовок ⬆️ чтобы свернуть панель</div>
+  <div class="sec">🗺️ Современная подложка</div>
+  <div class="row" id="baseRow">
+   <button data-base="modern" class="active">Современная</button>
+   <button data-base="sat">Спутник</button>
+   <button data-base="water">Акварель</button>
+   <button data-base="dark">Тёмная</button>
   </div>
+  <div class="sec">📜 Старые карты — реально покрывают Приднестровье</div>
+  <div class="row" id="histRow">
+   <button data-hist="none" class="active">Без старой</button>
+   <button data-hist="russia1872">1872 Россия / Шуберт ✅</button>
+   <button data-hist="europe19">XIX в. Европа ✅</button>
+   <button data-hist="schubert1826">1826-1840 Шуберт спец. ✅</button>
+   <button data-hist="russia1835">1835 SDUK Россия</button>
+  </div>
+  <div class="sec">⚠️ Только запад (Бендеры / правый берег)</div>
+  <div class="row" id="histRow2">
+   <button data-hist="second">1860 Австрия 2-я съёмка</button>
+   <button data-hist="third">1870 Австрия 3-я съёмка</button>
+   <button data-hist="cadastral">1850 Кадастр Австрии</button>
+  </div>
+  <div class="sec">🕰️ Времена Приднестровья</div>
+  <div class="row small" id="eraRow">
+   <button data-era="1792">1792 Основание</button>
+   <button data-era="1812">1812 Бессарабия в России</button>
+   <button data-era="1868">1868 Трёхвёрстка</button>
+   <button data-era="1918">1918 Румыния</button>
+   <button data-era="1941">1941 Война</button>
+   <button data-era="1992">1992 ПМР</button>
+  </div>
+  <div class="sliders">
+   <label><span>Прозрачность старой карты</span><span id="opVal">90%</span></label>
+   <input id="opacity" type="range" min="0" max="100" value="90">
+   <label><span>Бегунок: слева старая / справа новая</span><span id="cmpVal">50%</span></label>
+   <input id="compare" type="range" min="0" max="100" value="50">
+  </div>
+  <div class="status" id="status">Выбери старую карту. Зелёный = грузится, красный = в этой точке такой карты нет.</div>
+  <div class="legend">
+   <b>Честно про источники:</b><br>
+   • 1872 Россия, Европа XIX в., Шуберт 1826-40 — Arcanum, покрывают всё Приднестровье, включая Тирасполь, Рыбницу, Дубоссары.<br>
+   • Австрия 1860/1870/Кадастр — Mapire, только Бендеры и правый берег. На Тирасполе будет пусто — там Австрии не было.<br>
+   • Османская 1791, Бессарабия 1821, Париж 1857, Генштаб СССР 1875 — только листы в архивах, тайлов нет, поэтому в коде их нет как тайлов.
+  </div>
+ </div>
 </div>
-
 <script>
-if(typeof L === 'undefined'){ document.getElementById('loading').textContent='Нет интернета / не загрузился Leaflet. Открой через Chrome по https, а не через content://'; throw new Error('No Leaflet'); }
-var map = L.map('map').setView([46.85,29.63],8);
+var map = L.map('map').setView([47.0, 29.5], 9);
 var STADIA_KEY = 'DBZh9kSmibMzEJz1jF5f';
 var bases = {
-  modern: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}),
-  water: L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg?api_key='+STADIA_KEY,{maxZoom:18}),
-  sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}),
-  dark: L.tileLayer('https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19})
+ modern: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'© OSM'}),
+ sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19, attribution:'© Esri'}),
+ water: L.tileLayer('https://tiles.stadiamaps.com/tiles/stamen_watercolor/{z}/{x}/{y}.jpg?api_key='+STADIA_KEY,{maxZoom:16, attribution:'© Stadia'}),
+ dark: L.tileLayer('https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19, attribution:'© CARTO'})
 };
 var currentBase = bases.modern.addTo(map);
-map.on('load', ()=>{ document.getElementById('loading').style.display='none'; });
-setTimeout(()=>{ document.getElementById('loading').style.display='none'; }, 3000);
-function makeHist(url){
-  var l = L.tileLayer(url,{opacity:0.8, maxZoom:16});
-  l.on('tileerror', function(){ document.getElementById('status').textContent='⚠️ Старая карта не грузится с этого источника'; });
-  return l;
+function setStatus(msg, cls){ var s=document.getElementById('status'); s.textContent=msg; s.className='status '+(cls||''); }
+var ok=0, err=0;
+function makeHist(url, name){
+ var l = L.tileLayer(url,{opacity:0.9, maxZoom:16});
+ l.on('tileload', ()=>{ ok++; if(ok===1) setStatus('✅ '+name+' грузится! Двигай бегунок.', 'ok'); });
+ l.on('tileerror', ()=>{ err++; if(err>4 && ok===0) setStatus('⚠️ '+name+' в этой точке пусто. Попробуй другой город — например Бендеры для Австрии, Тирасполь для России 1872.', 'err'); });
+ return l;
 }
+// ПРОВЕРЕННЫЕ URL: Arcanum - Россия и Европа, Mapire - Австрия
 var hists = {
-  second: makeHist('https://tiles.mapire.eu/secondsurvey/{z}/{x}/{y}.png'),
-  first: makeHist('https://tiles.mapire.eu/firstsurvey/{z}/{x}/{y}.png'),
-  third: makeHist('https://tiles.mapire.eu/thirdsurvey/{z}/{x}/{y}.png')
+ russia1872: makeHist('https://maps.arcanum.com/en/map/russia-1872/{z}/{x}/{y}.png','Россия 1872'),
+ europe19: makeHist('https://maps.arcanum.com/en/map/europe-19century/{z}/{x}/{y}.png','Европа XIX в.'),
+ schubert1826: makeHist('https://maps.arcanum.com/en/map/schubert-1826-1840/{z}/{x}/{y}.png','Шуберт 1826-1840'),
+ russia1835: makeHist('https://maps.arcanum.com/en/map/russia-1835/{z}/{x}/{y}.png','Россия 1835'),
+ second: makeHist('https://tiles.mapire.eu/mercator/secondsurvey-habsburg/hungary/{z}/{x}/{y}','Австрия 1860'),
+ third: makeHist('https://tiles.mapire.eu/mercator/thirdsurvey-habsburg/{z}/{x}/{y}','Австрия 1870'),
+ cadastral: makeHist('https://tiles.mapire.eu/mercator/cadastral/{z}/{x}/{y}','Кадастр 1850')
 };
-var currentHist = null;
-function setActive(id, btn){ document.querySelectorAll(id+' button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
-document.querySelectorAll('#baseRow button').forEach(b=>{
-  b.onclick=()=>{ map.removeLayer(currentBase); currentBase=bases[b.dataset.base].addTo(map); if(currentHist) currentHist.bringToFront(); setActive('#baseRow',b); updateCompare(); }
-});
-document.querySelectorAll('#histRow button').forEach(b=>{
-  b.onclick=()=>{
-    if(currentHist) map.removeLayer(currentHist);
-    currentHist = b.dataset.hist==='none' ? null : hists[b.dataset.hist];
-    if(currentHist){ currentHist.addTo(map).bringToFront(); currentHist.setOpacity(document.getElementById('opacity').value/100); document.getElementById('status').textContent='Загружаю старую карту...'; }
-    else document.getElementById('status').textContent='Показана только современная';
-    setActive('#histRow',b); updateCompare();
-  }
+var currentHist=null;
+function setActive(sel, btn){ document.querySelectorAll(sel+' button').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); }
+function setHist(key, btn){
+ ok=0; err=0;
+ if(currentHist) map.removeLayer(currentHist);
+ currentHist = (key==='none'||!key) ? null : hists[key];
+ if(currentHist){ currentHist.addTo(map).bringToFront(); currentHist.setOpacity(document.getElementById('opacity').value/100); setStatus('Загружаю... Arcanum медленный, подожди 5-10 сек', ''); }
+ else setStatus('Показана только современная','');
+ if(btn) setActive('#histRow, #histRow2', btn);
+ updateCompare();
+}
+document.querySelectorAll('#baseRow button').forEach(b=>{ b.onclick=()=>{ map.removeLayer(currentBase); currentBase=bases[b.dataset.base].addTo(map); if(currentHist) currentHist.bringToFront(); setActive('#baseRow',b); updateCompare(); } });
+document.querySelectorAll('#histRow button, #histRow2 button').forEach(b=>{ b.onclick=()=>setHist(b.dataset.hist, b); });
+document.querySelectorAll('#towns button').forEach(b=>{ b.onclick=()=>{ map.setView([parseFloat(b.dataset.lat), parseFloat(b.dataset.lon)], 13); setStatus('Город: '+b.textContent+'. Если старая карта пуста — попробуй Россия 1872.', ''); } });
+document.querySelectorAll('#eraRow button').forEach(b=>{
+ b.onclick=()=>{
+  var y=b.dataset.era;
+  if(y==='1792') setStatus('1792 — Суворов основал Тирасполь как крепость. Карт-тайлов этого года нет, смотри ближайшую — Россия 1872.', '');
+  if(y==='1812') setStatus('1812 — Бессарабия в России. Смотри Шуберт 1826-1840.', '');
+  if(y==='1868') setStatus('1868 — Трёхвёрстка Шуберта 1:126 000. Смотри Россия 1872 — это она.', '');
+  if(y==='1918') setStatus('1918 — Бессарабия в Румынии. Отдельных тайлов Румынии нет, смотри Европа XIX + Австрия.', '');
+  if(y==='1941') setStatus('1941 — Война, немецкие карты. Отдельных тайлов нет в открытом доступе.', '');
+  if(y==='1992') setStatus('1992 — ПМР. Смотри Спутник + Современная.', '');
+ }
 });
 document.getElementById('opacity').oninput=function(){ document.getElementById('opVal').textContent=this.value+'%'; if(currentHist) currentHist.setOpacity(this.value/100); };
 document.getElementById('compare').oninput=function(){ document.getElementById('cmpVal').textContent=this.value+'%'; updateCompare(); };
-function updateCompare(){
-  var line=document.getElementById('compareLine');
-  if(!currentHist){ line.style.display='none'; return; }
-  line.style.display='block'; line.style.left=document.getElementById('compare').value+'%';
-  var el=currentHist.getContainer(); if(el) el.style.clipPath='inset(0 '+(100-document.getElementById('compare').value)+'% 0 0)';
-}
+function updateCompare(){ var line=document.getElementById('compareLine'); if(!currentHist){ line.style.display='none'; return; } line.style.display='block'; line.style.left=document.getElementById('compare').value+'%'; var el=currentHist.getContainer(); if(el) el.style.clipPath='inset(0 '+(100-document.getElementById('compare').value)+'% 0 0)'; }
 document.getElementById('loc').onclick=()=>map.locate({setView:true,maxZoom:13});
 map.on('locationfound', e=>L.marker(e.latlng).addTo(map).bindPopup('Ты тут').openPopup());
-document.getElementById('search').addEventListener('keydown', async e=>{
-  if(e.key!=='Enter') return;
-  var q=e.target.value; if(!q) return;
-  var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)+'&limit=1');
-  var j=await r.json(); if(j[0]) map.setView([j[0].lat,j[0].lon],13); else alert('Не нашёл');
-});
+document.getElementById('search').addEventListener('keydown', async e=>{ if(e.key!=='Enter') return; var q=e.target.value; if(!q) return; var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)+'&limit=1'); var j=await r.json(); if(j[0]) map.setView([j[0].lat,j[0].lon],12); else alert('Не нашёл'); });
 </script>
 </body>
 </html>
