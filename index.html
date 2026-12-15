@@ -3,22 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Рыбница 1868 - из sqlitedb</title>
+<title>Приднестровье - КАРТОВЕДЪ 1868</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
 <style>
- *{box-sizing:border-box} html,body{height:100%;margin:0;font-family:sans-serif;overflow:hidden}
- #map{position:absolute;top:0;left:0;right:0;bottom:0;background:#e5e5e5;z-index:1}
- .top{position:absolute;top:10px;left:10px;right:10px;z-index:1000;display:flex;gap:8px}
- .top input{flex:1;padding:11px;border:none;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
- .top button{padding:11px 12px;border:none;border-radius:12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-weight:bold}
- .panel{position:absolute;left:10px;right:10px;bottom:10px;z-index:1000;background:#fff;border-radius:16px;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden;max-height:62vh}
- .panel-head{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;font-weight:bold;cursor:pointer}
- .panel-body{padding:12px;display:none;max-height:48vh;overflow-y:auto}
+ *{box-sizing:border-box} html,body{height:100%;margin:0;font-family:sans-serif;overflow:hidden;background:#111}
+ #map{position:absolute;top:52px;left:0;right:0;bottom:58px;background:#e5e5e5;z-index:1}
+ .topbar{position:absolute;top:0;left:0;right:0;height:52px;background:#1a1a1a;color:#fff;z-index:1000;display:flex;align-items:center;gap:8px;padding:0 10px}
+ .topbar .logo{font-weight:bold;font-size:15px;letter-spacing:1px}
+ .topbar .logo span{color:#f5c518}
+ .topbar button{background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:20px;padding:7px 12px;font-weight:bold;font-size:13px}
+ .topbar button.active{background:#f5c518;color:#111;border-color:#f5c518}
+ .topbar .right{margin-left:auto;display:flex;gap:6px}
+ .searchbar{position:absolute;top:60px;left:10px;right:10px;z-index:1000;display:flex;gap:8px}
+ .searchbar input{flex:1;padding:10px;border:none;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+ .searchbar button{padding:10px 12px;border:none;border-radius:10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3);font-weight:bold}
+ .panel{position:absolute;left:10px;right:10px;bottom:68px;z-index:1000;background:#fff;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.35);overflow:hidden;max-height:52vh}
+ .panel-head{padding:11px 14px;display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;font-weight:bold;cursor:pointer;font-size:14px}
+ .panel-body{padding:12px;display:none;max-height:38vh;overflow-y:auto}
  .panel.open .panel-body{display:block}
- .sec{font-size:12px;font-weight:bold;margin:10px 0 6px;color:#333;text-transform:uppercase}
- .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+ .sec{font-size:11px;font-weight:bold;margin:8px 0 6px;color:#666;text-transform:uppercase}
+ .row{display:flex;gap:6px;flex-wrap:wrap}
  .row button{padding:8px 11px;border:1px solid #ddd;border-radius:20px;background:#f2f2f2;font-weight:bold;font-size:13px}
  .row button.active{background:#111;color:#fff}
  .row.small button{padding:6px 10px;font-size:12px}
@@ -26,67 +32,98 @@
  .sliders input{width:100%;margin:4px 0}
  .status{font-size:12px;text-align:center;padding:8px;border-radius:10px;background:#fff3cd;margin-top:8px}
  .status.ok{background:#d4edda} .status.err{background:#f8d7da}
- #compareLine{position:absolute;top:0;bottom:0;width:4px;background:red;z-index:500;display:none;pointer-events:none}
+ .bottomnav{position:absolute;bottom:0;left:0;right:0;height:58px;background:#1a1a1a;color:#aaa;z-index:1000;display:flex}
+ .bottomnav button{flex:1;background:none;border:none;color:#aaa;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .bottomnav button.active{color:#f5c518}
+ .bottomnav button span{font-size:20px}
+ #compareLine{position:absolute;top:52px;bottom:58px;width:4px;background:red;z-index:500;display:none;pointer-events:none}
  #compareLine span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:red;color:#fff;padding:6px 8px;border-radius:50%;font-weight:bold}
 </style>
 </head>
 <body>
+<div class="topbar">
+ <div class="logo">КАРТО<span>ВЕДЪ</span> · ПМР</div>
+ <div class="right">
+  <button id="btnBase" class="active">Основа</button>
+  <button id="btnLayers">Слои</button>
+ </div>
+</div>
 <div id="map"></div>
-<div class="top">
- <input id="search" placeholder="🔍 Найти: Рыбница, Резина...">
- <button id="loc">📍 Я</button>
+<div class="searchbar">
+ <input id="search" placeholder="🔍 Найти: Рыбница, Резина, Дубоссары...">
+ <button id="loc">📍</button>
 </div>
 <div id="compareLine"><span>↔</span></div>
 <div class="panel open" id="panel">
- <div class="panel-head" onclick="document.getElementById('panel').classList.toggle('open')"><span>🗺️ Рыбница 1868 — из файла</span><span>▼</span></div>
+ <div class="panel-head" onclick="document.getElementById('panel').classList.toggle('open')"><span>🗺️ Рыбница 1868 — Шуберт из файла</span><span>▼</span></div>
  <div class="panel-body">
-  <div class="sec">📍 Города</div>
+  <div class="sec">📍 Города Приднестровья</div>
   <div class="row small" id="towns">
    <button data-lat="47.77" data-lon="29.0">Рыбница</button>
    <button data-lat="47.74" data-lon="28.83">Резина</button>
    <button data-lat="47.27" data-lon="29.15">Дубоссары</button>
    <button data-lat="46.84" data-lon="29.63">Тирасполь</button>
+   <button data-lat="46.83" data-lon="29.48">Бендеры</button>
   </div>
-  <div class="sec">📜 Слои</div>
-  <div class="row" id="histRow">
-   <button data-hist="old" class="active">1868 Шуберт из файла</button>
-   <button data-hist="none">Без старой</button>
-  </div>
-  <div class="sec">🗺️ Подложка</div>
+  <div class="sec">Основа — как у КАРТОВЕДЪ</div>
   <div class="row" id="baseRow">
-   <button data-base="modern" class="active">Современная</button>
+   <button data-base="modern" class="active">OSM</button>
    <button data-base="sat">Спутник</button>
+   <button data-base="topo">Топокарта</button>
+  </div>
+  <div class="sec">Слои — старые карты</div>
+  <div class="row" id="histRow">
+   <button data-hist="old" class="active">1868 Шуберт 28-7</button>
+   <button data-hist="none">Без старой</button>
   </div>
   <div class="sliders">
    <label><span>Прозрачность старой</span><span id="opVal">90%</span></label>
    <input id="opacity" type="range" min="0" max="100" value="90">
-   <label><span>Бегунок: слева старая / справа новая</span><span id="cmpVal">50%</span></label>
+   <label><span>Бегунок: слева 1868 / справа сегодня</span><span id="cmpVal">50%</span></label>
    <input id="compare" type="range" min="0" max="100" value="50">
   </div>
   <div class="status" id="status">Загружаю файл kartoved-demo-870.sqlitedb... подожди 5-10 сек</div>
+  <div style="font-size:11px;color:#666;margin-top:8px;line-height:1.4">Файл DEMO: 80 плиток, зум 6-10. На крупном зуме карта растягивается, это нормально для DEMO. Полный лист — 30 МБ, только в приложении КАРТОВЕДЪ.</div>
  </div>
 </div>
+<div class="bottomnav">
+ <button class="active" onclick="document.getElementById('panel').classList.add('open')"><span>🏠</span>Главная</button>
+ <button onclick="document.getElementById('panel').classList.add('open');document.getElementById('btnLayers').click()"><span>🗺️</span>Карты</button>
+ <button onclick="alert('Археоскан — в разработке. Пока ставь метки через поиск и сохраняй скрин.')"><span>🔍</span>Археоскан</button>
+ <button onclick="alert('Чат — в разработке. Пока пиши в WhatsApp.')"><span>💬</span>Чат</button>
+ <button onclick="alert('Кабинет — в разработке. Твои метки пока хранятся в телефоне.')"><span>👤</span>Кабинет</button>
+</div>
 <script>
-var map = L.map('map').setView([47.77, 29.0], 12);
+var map = L.map('map').setView([47.77, 29.0], 10);
 var bases = {
  modern: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}),
- sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})
+ sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}),
+ topo: L.tileLayer('https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17})
 };
 var currentBase = bases.modern.addTo(map);
 var currentHist = 'old';
 function setStatus(m, cls){ var s=document.getElementById('status'); s.textContent=m; s.className='status '+(cls||''); }
-var db = null, minZ=0, maxZ=0, tileCount=0, dbZMode='direct';
+var db=null, dbZMode='direct';
 var oldLayer = L.GridLayer.extend({
  createTile: function(coords, done){
   var tile = document.createElement('img');
   tile.style.width='256px'; tile.style.height='256px';
   if(!db){ done(null, tile); return tile; }
   try{
-   var z = coords.z, x = coords.x, y = coords.y;
-   // В sqlitedb от RMaps y перевернут, z может быть 17-z. Пробуем оба варианта.
+   // ИСПРАВЛЕНИЕ: обрезаем зум до 10, потому что в файле только 6-10
+   var z = Math.min(coords.z, 10);
+   var x = coords.x, y = coords.y;
+   // При maxNativeZoom Leaflet сам масштабирует, но x/y надо пересчитать под z=10
+   if(coords.z > 10){
+     var scale = Math.pow(2, coords.z - 10);
+     x = Math.floor(coords.x / scale);
+     y = Math.floor(coords.y / scale);
+   }
    var candidates = [];
-   if(dbZMode==='direct'){ candidates.push([z, x, y], [z, x, (Math.pow(2,z)-1-y)]); }
-   else { candidates.push([17-z, x, y], [17-z, x, (Math.pow(2,z)-1-y)]); }
+   candidates.push([z, x, y]);
+   candidates.push([z, x, (Math.pow(2,z)-1-y)]);
+   candidates.push([17-z, x, y]);
+   candidates.push([17-z, x, (Math.pow(2,z)-1-y)]);
    var found=null;
    for(var i=0;i<candidates.length;i++){
      var r = db.exec("SELECT image FROM tiles WHERE x="+candidates[i][1]+" AND y="+candidates[i][2]+" AND z="+candidates[i][0]+" LIMIT 1");
@@ -103,7 +140,8 @@ var oldLayer = L.GridLayer.extend({
   return tile;
  }
 });
-var oldLayerInstance = new oldLayer({opacity:0.9, minZoom:8, maxZoom:16});
+// ИСПРАВЛЕНИЕ: maxNativeZoom 10 — ключ к работе DEMO
+var oldLayerInstance = new oldLayer({opacity:0.9, minZoom:6, maxZoom:18, maxNativeZoom:10});
 if(currentHist==='old') oldLayerInstance.addTo(map);
 async function loadDb(){
  try{
@@ -113,37 +151,29 @@ async function loadDb(){
   var buf = await res.arrayBuffer();
   db = new SQL.Database(new Uint8Array(buf));
   var c = db.exec("SELECT COUNT(*) FROM tiles");
-  tileCount = c[0].values[0][0];
+  var tileCount = c[0].values[0][0];
   var zr = db.exec("SELECT MIN(z), MAX(z) FROM tiles");
   var zmin = zr[0].values[0][0], zmax = zr[0].values[0][1];
-  // Определяем режим: если z в базе 0-16 - прямой, если 1-14 при 17-z - тоже прямой после пересчета
-  // Пробуем понять по info таблице
-  try{
-    var info = db.exec("SELECT * FROM info");
-    if(info.length) console.log('info', info[0].values);
-  }catch(e){}
-  // Если zmax > 16, значит используется 17-z
-  if(zmax > 16){ dbZMode='inverted'; minZ = 17-zmax; maxZ = 17-zmin; }
-  else { minZ=zmin; maxZ=zmax; }
   setStatus('✅ База открыта! Плиток: '+tileCount+', зум в файле: '+zmin+'-'+zmax+'. Двигай бегунок — слева 1868, справа сегодня.', 'ok');
   oldLayerInstance.redraw();
  }catch(e){
-  setStatus('❌ Не открылся файл: '+e.message+' Проверь, что файл называется точно kartoved-demo-870.sqlitedb и лежит рядом с index.html', 'err');
-  console.error(e);
+  setStatus('❌ Не открылся файл: '+e.message, 'err');
  }
 }
 loadDb();
 function updateCompare(){
  var line=document.getElementById('compareLine');
- if(currentHist==='none' || !oldLayerInstance){ line.style.display='none'; return; }
+ if(currentHist==='none'){ line.style.display='none'; return; }
  line.style.display='block'; line.style.left=document.getElementById('compare').value+'%';
  var el=oldLayerInstance.getContainer();
  if(el) el.style.clipPath='inset(0 '+(100-document.getElementById('compare').value)+'% 0 0)';
 }
 updateCompare();
+document.getElementById('btnBase').onclick=function(){ this.classList.add('active'); document.getElementById('btnLayers').classList.remove('active'); document.getElementById('panel').classList.add('open'); };
+document.getElementById('btnLayers').onclick=function(){ this.classList.add('active'); document.getElementById('btnBase').classList.remove('active'); document.getElementById('panel').classList.add('open'); };
 document.querySelectorAll('#baseRow button').forEach(b=>{ b.onclick=()=>{ map.removeLayer(currentBase); currentBase=bases[b.dataset.base].addTo(map); if(currentHist==='old') oldLayerInstance.bringToFront(); document.querySelectorAll('#baseRow button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); updateCompare(); } });
 document.querySelectorAll('#histRow button').forEach(b=>{ b.onclick=()=>{ currentHist=b.dataset.hist; document.querySelectorAll('#histRow button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); if(currentHist==='none'){ map.removeLayer(oldLayerInstance); document.getElementById('compareLine').style.display='none'; } else { oldLayerInstance.addTo(map).bringToFront(); updateCompare(); } } });
-document.querySelectorAll('#towns button').forEach(b=>{ b.onclick=()=>{ map.setView([parseFloat(b.dataset.lat),parseFloat(b.dataset.lon)],12); } });
+document.querySelectorAll('#towns button').forEach(b=>{ b.onclick=()=>{ map.setView([parseFloat(b.dataset.lat),parseFloat(b.dataset.lon)],11); } });
 document.getElementById('opacity').oninput=function(){ document.getElementById('opVal').textContent=this.value+'%'; oldLayerInstance.setOpacity(this.value/100); };
 document.getElementById('compare').oninput=function(){ document.getElementById('cmpVal').textContent=this.value+'%'; updateCompare(); };
 document.getElementById('loc').onclick=()=>map.locate({setView:true,maxZoom:13});
