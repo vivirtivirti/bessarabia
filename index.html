@@ -1,19 +1,14 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Приднестровье - большая старая карта</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-<style>
- *{box-sizing:border-box} html,body{height:100%;margin:0;font-family:sans-serif;overflow:hidden;background:#111}
- #map{position:absolute;top:52px;left:0;right:0;bottom:58px;background:#e5e5e5;z-index:1}
- .topbar{position:absolute;top:0;left:0;right:0;height:52px;background:#1a1a1a;color:#fff;z-index:1000;display:flex;align-items:center;gap:8px;padding:0 10px}
- .topbar .logo{font-weight:bold;font-size:15px}
- .topbar .logo span{color:#f5c518}
- .topbar button{background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:20px;padding:7px 12px;font-weight:bold;font-size:13px}
- .topbar button.active{background:#f5c518;color:#111}
- .topbar .right{margin-left:auto;display:flex;gap:6px}
- .searchbar{position:absolute;top:60px;left:10px;right:10px;z-index:1000;display:flex;gap:8px}
- .searchbar input{flex:1;padding:10px;border:none;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ПМР</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><style>html,body{height:100%;margin:0;font-family:sans-serif} #map{position:absolute;top:52px;left:0;right:0;bottom:0;background:#e5e5e5} .top{position:absolute;top:0;left:0;right:0;height:52px;background:#111;color:#fff;display:flex;align-items:center;padding:0 10px;font-weight:bold;z-index:1000} .panel{position:absolute;left:10px;right:10px;bottom:10px;z-index:1000;background:#fff;border-radius:12px;padding:10px;box-shadow:0 4px 16px rgba(0,0,0,.3)} .row{display:flex;gap:6px;flex-wrap:wrap} button{padding:8px 11px;border:1px solid #ddd;border-radius:20px;background:#f2f2f2;font-weight:bold} button.active{background:#111;color:#fff} input{width:100%}</style></head><body>
+<div class="top">КАРТОВЕДЪ · ПМР</div><div id="map"></div>
+<div class="panel"><div class="row" id="hist"><button data-h="1821" class="active">1821</button><button data-h="1896">1896</button><button data-h="1919">1919</button><button data-h="none">Без старой</button></div><div class="row" style="margin-top:8px" id="towns"><button data-lat="47.27" data-lon="29.15">Дубоссары</button><button data-lat="46.84" data-lon="29.63">Тирасполь</button><button data-lat="46.83" data-lon="29.48">Бендеры</button><button data-lat="47.77" data-lon="29.0">Рыбница</button></div><p style="font-size:12px;font-weight:bold">Прозрачность <span id="v">65%</span></p><input id="op" type="range" min="0" max="100" value="65"></div>
+<script>
+var map=L.map('map').setView([47.2,29.0],8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+var cur='1821',ov=null;
+function url(k){if(k=='1821')return 'https://commons.wikimedia.org/wiki/Special:FilePath/Bessarabia_governorate_1821.jpg';if(k=='1896')return 'https://commons.wikimedia.org/wiki/Special:FilePath/Bessarabia_map_BE.JPG';if(k=='1919')return 'https://commons.wikimedia.org/wiki/Special:FilePath/Bessarabia_ethnographical_map_1919.jpg';return null;}
+function mk(){if(ov)map.removeLayer(ov);if(cur=='none'){ov=null;return;}ov=L.imageOverlay(url(cur),[[44.25,26.37],[49.25,31.37]],{opacity:document.getElementById('op').value/100}).addTo(map);ov.on('load',function(){var e=ov.getElement();if(e)e.style.rotate='-5deg';});}
+mk();
+document.querySelectorAll('#hist button').forEach(function(b){b.onclick=function(){cur=b.dataset.h;document.querySelectorAll('#hist button').forEach(function(x){x.classList.remove('active')});b.classList.add('active');mk();};});
+document.querySelectorAll('#towns button').forEach(function(b){b.onclick=function(){map.setView([parseFloat(b.dataset.lat),parseFloat(b.dataset.lon)],11);};});
+document.getElementById('op').oninput=function(){document.getElementById('v').textContent=this.value+'%';if(ov)ov.setOpacity(this.value/100);};
+</script></body></html>
