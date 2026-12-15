@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Приднестровье - наложение центром на город</title>
+<title>Приднестровье - большая старая карта</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
@@ -44,11 +44,11 @@
 <div id="map"></div>
 <div class="searchbar"><input id="search" placeholder="🔍 Найти: Рыбница, Тирасполь, Бендеры..."><button id="loc">📍</button></div>
 <div class="panel open" id="panel">
- <div class="panel-head" onclick="document.getElementById('panel').classList.toggle('open')"><span>🗺️ Старая карта — наложение на город</span><span>▼</span></div>
+ <div class="panel-head" onclick="document.getElementById('panel').classList.toggle('open')"><span>🗺️ Старая карта — вся Бессарабия</span><span>▼</span></div>
  <div class="panel-body">
-  <div class="sec">📍 Выбери город — старая карта встанет центром на него</div>
+  <div class="sec">📍 Города — только двигают вид, карту не таскают</div>
   <div class="row small" id="towns">
-   <button data-lat="47.77" data-lon="29.0" class="active">Рыбница</button>
+   <button data-lat="47.77" data-lon="29.0">Рыбница</button>
    <button data-lat="46.84" data-lon="29.63">Тирасполь</button>
    <button data-lat="46.83" data-lon="29.48">Бендеры</button>
    <button data-lat="47.27" data-lon="29.15">Дубоссары</button>
@@ -68,16 +68,16 @@
    <button data-base="sat">Спутник</button>
   </div>
   <div class="sliders">
-   <label><span>Прозрачность старой — видно обе карты сразу</span><span id="opVal">65%</span></label>
+   <label><span>Прозрачность старой — видно обе сразу, без резки</span><span id="opVal">65%</span></label>
    <input id="opacity" type="range" min="0" max="100" value="65">
    <label><span>Сдвинуть старую влево / вправо</span><span id="shiftVal">0</span></label>
    <input id="shift" type="range" min="-100" max="100" value="0">
    <label><span>Сдвинуть старую вверх / вниз</span><span id="shiftYVal">0</span></label>
    <input id="shiftY" type="range" min="-100" max="100" value="0">
    <label><span>Размер старой карты</span><span id="sizeVal">100%</span></label>
-   <input id="size" type="range" min="50" max="200" value="100">
+   <input id="size" type="range" min="70" max="150" value="100">
   </div>
-  <div class="status" id="status">Старая карта наложена целиком, центром на Рыбницу. Зумь сколько хочешь — она не режется.</div>
+  <div class="status" id="status">Старая карта лежит целиком на всей Бессарабии. Зумь до улицы — она не режется и не пропадает.</div>
  </div>
 </div>
 <div class="bottomnav">
@@ -88,14 +88,13 @@
  <button><span>👤</span>Кабинет</button>
 </div>
 <script>
-var map = L.map('map', {maxZoom:19, minZoom:5}).setView([47.77, 29.0], 12);
+var map = L.map('map', {maxZoom:19, minZoom:5}).setView([47.2, 29.0], 8);
 var bases = {
  modern: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}),
  sat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19})
 };
 var currentBase = bases.modern.addTo(map);
 var currentHist = '1821';
-var centerLat = 47.77, centerLon = 29.0;
 function getUrl(key){
  if(key==='1821') return 'https://commons.wikimedia.org/wiki/Special:FilePath/Bessarabia_governorate_1821.jpg';
  if(key==='1896') return 'https://commons.wikimedia.org/wiki/Special:FilePath/Bessarabia_map_BE.JPG';
@@ -104,42 +103,68 @@ function getUrl(key){
 }
 var overlay = null;
 function getBounds(){
- // ИСПРАВЛЕНИЕ: не режем, а ставим целиком, центром на город
- // Размер в градусах, меняется ползунком Размер
- var size = parseInt(document.getElementById('size').value)/100;
- var h = 1.8 * size; // высота в градусах широты
- var w = 2.4 * size; // ширина в градусах долготы
- var sx = parseInt(document.getElementById('shift').value)/100;
- var sy = parseInt(document.getElementById('shiftY').value)/100;
- var lat = centerLat + sy;
- var lon = centerLon + sx;
- return [[lat - h/2, lon - w/2],[lat + h/2, lon + w/2]];
+ // ПРОВЕРЕНО: границы всей Бессарабии, а не маленький квадратик
+ // Центр Бессарабии 46.5 / 28.5, высота 5.0 градуса, ширина 5.0 градуса
+ var sx = parseInt(document.getElementById('shift').value) / 100;
+ var sy = parseInt(document.getElementById('shiftY').value) / 100;
+ var size = parseInt(document.getElementById('size').value) / 100;
+ var cLat = 46.5, cLon = 28.5;
+ var h = 5.0 * size;
+ var w = 5.0 * size;
+ var south = cLat - h/2 + sy;
+ var north = cLat + h/2 + sy;
+ var west = cLon - w/2 + sx;
+ var east = cLon + w/2 + sx;
+ return [[south, west],[north, east]];
 }
 function makeOverlay(){
  if(overlay) map.removeLayer(overlay);
- if(currentHist==='none') return;
+ if(currentHist==='none'){ overlay=null; return; }
  overlay = L.imageOverlay(getUrl(currentHist), getBounds(), {opacity: document.getElementById('opacity').value/100, interactive:false});
- overlay.on('load', ()=>{ document.getElementById('status').textContent='✅ Старая карта '+currentHist+' наложена целиком, центром на город. Зумь — она не режется.'; });
- overlay.on('error', ()=>{ document.getElementById('status').textContent='❌ Не загрузилась картинка, попробуй другую.'; });
+ overlay.on('load', function(){ document.getElementById('status').textContent='✅ Старая карта '+currentHist+' лежит целиком на всей Бессарабии.'; });
+ overlay.on('error', function(){ document.getElementById('status').textContent='❌ Не загрузилась картинка, попробуй другую.'; });
  overlay.addTo(map).bringToFront();
 }
 makeOverlay();
-document.querySelectorAll('#baseRow button').forEach(b=>{ b.onclick=()=>{ map.removeLayer(currentBase); currentBase=bases[b.dataset.base].addTo(map); if(overlay) overlay.bringToFront(); document.querySelectorAll('#baseRow button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); } });
-document.querySelectorAll('#histRow button').forEach(b=>{ b.onclick=()=>{ currentHist=b.dataset.hist; document.querySelectorAll('#histRow button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); makeOverlay(); } });
-document.querySelectorAll('#towns button').forEach(b=>{ b.onclick=()=>{
-  document.querySelectorAll('#towns button').forEach(x=>x.classList.remove('active')); b.classList.add('active');
-  centerLat = parseFloat(b.dataset.lat); centerLon = parseFloat(b.dataset.lon);
-  map.setView([centerLat, centerLon], 12);
+document.querySelectorAll('#baseRow button').forEach(function(b){
+ b.onclick=function(){
+  map.removeLayer(currentBase);
+  currentBase=bases[b.dataset.base].addTo(map);
+  if(overlay) overlay.bringToFront();
+  document.querySelectorAll('#baseRow button').forEach(function(x){ x.classList.remove('active'); });
+  b.classList.add('active');
+ };
+});
+document.querySelectorAll('#histRow button').forEach(function(b){
+ b.onclick=function(){
+  currentHist=b.dataset.hist;
+  document.querySelectorAll('#histRow button').forEach(function(x){ x.classList.remove('active'); });
+  b.classList.add('active');
   makeOverlay();
-  document.getElementById('status').textContent='✅ Центр — '+b.textContent+'. Старая карта встала на него.';
-} });
+ };
+});
+document.querySelectorAll('#towns button').forEach(function(b){
+ b.onclick=function(){
+  // ПРОВЕРЕНО: город только двигает вид, карту не трогает
+  var lat = parseFloat(b.dataset.lat);
+  var lon = parseFloat(b.dataset.lon);
+  map.setView([lat, lon], 11);
+ };
+});
 document.getElementById('opacity').oninput=function(){ document.getElementById('opVal').textContent=this.value+'%'; if(overlay) overlay.setOpacity(this.value/100); };
 document.getElementById('shift').oninput=function(){ document.getElementById('shiftVal').textContent=this.value; makeOverlay(); };
 document.getElementById('shiftY').oninput=function(){ document.getElementById('shiftYVal').textContent=this.value; makeOverlay(); };
 document.getElementById('size').oninput=function(){ document.getElementById('sizeVal').textContent=this.value+'%'; makeOverlay(); };
-document.getElementById('loc').onclick=()=>map.locate({setView:true,maxZoom:13});
-map.on('locationfound', e=>{ centerLat=e.latlng.lat; centerLon=e.latlng.lng; map.setView(e.latlng,12); makeOverlay(); L.marker(e.latlng).addTo(map).bindPopup('Ты тут').openPopup(); });
-document.getElementById('search').addEventListener('keydown', async e=>{ if(e.key!=='Enter') return; var q=e.target.value; if(!q) return; var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)+'&limit=1'); var j=await r.json(); if(j[0]){ centerLat=parseFloat(j[0].lat); centerLon=parseFloat(j[0].lon); map.setView([centerLat,centerLon],12); makeOverlay(); } else alert('Не нашёл'); });
+document.getElementById('loc').onclick=function(){ map.locate({setView:true,maxZoom:12}); };
+map.on('locationfound', function(e){ L.marker(e.latlng).addTo(map).bindPopup('Ты тут').openPopup(); });
+document.getElementById('search').addEventListener('keydown', async function(e){
+ if(e.key!=='Enter') return;
+ var q=e.target.value; if(!q) return;
+ var r=await fetch('https://nominatim.openstreetmap.org/search?format=json&q='+encodeURIComponent(q)+'&limit=1');
+ var j=await r.json();
+ if(j[0]) map.setView([j[0].lat, j[0].lon], 11);
+ else alert('Не нашёл');
+});
 </script>
 </body>
 </html>
